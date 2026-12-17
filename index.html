@@ -1,1 +1,377 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ajukan Porsi Modal — Booth-B</title>
+<style>
+  :root{
+    --hijau:#0f7b5f; --hijau-muda:#e6f4ef; --kuning:#f5b301;
+    --gelap:#12211c; --abu:#6b7c76; --putih:#fff; --radius:18px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;color:var(--gelap);background:#fff;line-height:1.6;}
+  a{text-decoration:none;color:inherit;}
+  .container{max-width:1080px;margin:0 auto;padding:0 24px;}
 
+  header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid #e8efec;}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:72px;}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.2rem;}
+  .logo-icon{width:38px;height:38px;border-radius:12px;background:var(--hijau);display:grid;place-items:center;color:#fff;}
+  .nav-links{display:flex;gap:26px;font-size:.92rem;font-weight:500;color:var(--abu);}
+  .nav-links a:hover{color:var(--hijau);}
+  .btn{display:inline-block;padding:11px 22px;border-radius:999px;font-weight:600;font-size:.95rem;transition:.2s;border:none;cursor:pointer;}
+  .btn-primary{background:var(--hijau);color:#fff;}
+  .btn-primary:hover{background:#0b5f49;transform:translateY(-1px);}
+  .btn-outline{background:transparent;color:var(--hijau);border:1.5px solid var(--hijau);}
+  .btn-outline:hover{background:var(--hijau-muda);}
+  .btn-block{width:100%;text-align:center;padding:14px;font-size:1rem;}
+
+  .page-head{padding:52px 0 28px;background:radial-gradient(800px 360px at 85% -10%,#d8f0e8 0%,transparent 60%);}
+  .badge{display:inline-flex;align-items:center;gap:8px;background:var(--hijau-muda);color:var(--hijau);padding:7px 16px;border-radius:999px;font-size:.82rem;font-weight:600;margin-bottom:16px;}
+  .badge .dot{width:8px;height:8px;border-radius:50%;background:var(--kuning);}
+  h1{font-size:2.3rem;letter-spacing:-1.2px;font-weight:800;margin-bottom:10px;}
+  .page-head p{color:var(--abu);max-width:560px;}
+
+  /* STEPPER */
+  .stepper{display:flex;align-items:center;justify-content:center;gap:8px;margin:28px 0 36px;flex-wrap:wrap;}
+  .step-pill{display:flex;align-items:center;gap:8px;font-size:.82rem;font-weight:600;color:var(--abu);}
+  .step-pill .num{width:26px;height:26px;border-radius:50%;background:#eef2f0;color:var(--abu);display:grid;place-items:center;font-size:.75rem;font-weight:800;}
+  .step-pill.active .num{background:var(--hijau);color:#fff;}
+  .step-pill.active{color:var(--hijau);}
+  .step-pill.done .num{background:var(--hijau);color:#fff;}
+  .step-pill.done{color:var(--hijau);}
+  .step-line{width:28px;height:2px;background:#e0eae6;}
+
+  /* LAYOUT */
+  .ajukan-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:start;padding:8px 0 64px;}
+
+  /* RINGKASAN PENGAJUAN */
+  .ringkasan-card{background:#fff;border:1px solid #e8efec;border-radius:22px;padding:28px;box-shadow:0 18px 50px -24px rgba(15,123,95,.25);}
+  .ringkasan-card h2{font-size:1.25rem;margin-bottom:4px;}
+  .ringkasan-card > p{font-size:.88rem;color:var(--abu);margin-bottom:22px;}
+  .r-row{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px dashed #e8efec;font-size:.92rem;}
+  .r-row:last-of-type{border-bottom:none;}
+  .r-row span{color:var(--abu);}
+  .r-row b{color:var(--gelap);}
+  .r-big{background:linear-gradient(135deg,#0f7b5f,#0b5f49);border-radius:16px;padding:20px;text-align:center;color:#fff;margin:18px 0;}
+  .r-big small{display:block;font-size:.75rem;text-transform:uppercase;letter-spacing:1px;opacity:.85;margin-bottom:4px;}
+  .r-big strong{font-size:2rem;letter-spacing:-.5px;}
+
+  .r-highlight{background:#fdf8e8;border-left:3px solid var(--kuning);padding:14px 16px;border-radius:0 12px 12px 0;font-size:.86rem;color:#6b5a1f;margin-top:16px;}
+  .r-highlight b{color:#4a3a00;}
+
+  /* DETAIL TRANSFER */
+  .transfer-card{background:#fff;border:1px solid #e8efec;border-radius:22px;padding:28px;box-shadow:0 18px 50px -24px rgba(15,123,95,.25);margin-bottom:20px;}
+  .transfer-card h2{font-size:1.25rem;margin-bottom:4px;}
+  .transfer-card > p{font-size:.88rem;color:var(--abu);margin-bottom:22px;}
+  .bank-box{background:#f8fbfa;border:1.5px dashed #cfe9e0;border-radius:16px;padding:20px;margin-bottom:18px;}
+  .bank-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;font-size:.9rem;}
+  .bank-row:not(:last-child){border-bottom:1px solid #e8efec;}
+  .bank-row span{color:var(--abu);}
+  .bank-row b{color:var(--gelap);font-size:1rem;}
+  .copy-btn{background:var(--hijau-muda);color:var(--hijau);border:none;padding:5px 12px;border-radius:8px;font-size:.75rem;font-weight:700;cursor:pointer;transition:.2s;}
+  .copy-btn:hover{background:var(--hijau);color:#fff;}
+
+  .nominal-display{display:flex;justify-content:space-between;align-items:center;background:var(--hijau-muda);border-radius:14px;padding:16px 18px;margin-bottom:18px;}
+  .nominal-display small{font-size:.78rem;color:var(--abu);display:block;}
+  .nominal-display b{font-size:1.5rem;color:var(--hijau);letter-spacing:-.5px;}
+
+  /* UPLOAD */
+  .upload-box{border:1.5px dashed #cfe9e0;border-radius:14px;padding:22px;text-align:center;background:#fbfdfc;cursor:pointer;transition:.2s;margin-bottom:18px;}
+  .upload-box:hover{border-color:var(--hijau);background:var(--hijau-muda);}
+  .upload-box .icon{font-size:1.8rem;margin-bottom:8px;}
+  .upload-box p{font-size:.86rem;color:var(--abu);}
+  .upload-box p b{color:var(--hijau);}
+  .upload-box input{display:none;}
+  .upload-filename{font-size:.8rem;color:var(--hijau);font-weight:600;margin-top:6px;}
+
+  /* KETENTUAN */
+  .terms-card{background:#fff;border:1px solid #e8efec;border-radius:22px;padding:24px;}
+  .terms-card h3{font-size:1rem;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+  .terms-card ul{padding-left:18px;font-size:.86rem;color:var(--abu);}
+  .terms-card li{margin-bottom:7px;}
+  .terms-card b{color:var(--gelap);}
+
+  /* SUCCESS */
+  .success-box{display:none;background:linear-gradient(135deg,#0f7b5f,#0b5f49);border-radius:22px;padding:36px;color:#fff;text-align:center;margin-bottom:20px;}
+  .success-box .check{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:1.8rem;margin:0 auto 16px;}
+  .success-box h2{font-size:1.4rem;margin-bottom:8px;}
+  .success-box p{opacity:.88;font-size:.92rem;max-width:400px;margin:0 auto;}
+
+  .note{margin-top:16px;font-size:.82rem;color:var(--abu);background:#fdf8e8;border-left:3px solid var(--kuning);padding:12px 16px;border-radius:0 10px 10px 0;}
+
+  footer{background:var(--gelap);color:#c9d6d1;padding:36px 0 20px;margin-top:20px;font-size:.85rem;text-align:center;}
+
+  @media(max-width:900px){
+    .ajukan-grid{grid-template-columns:1fr;}
+    .nav-links{display:none;}
+  }
+  @media(max-width:560px){
+    h1{font-size:1.8rem;}
+    .ringkasan-card,.transfer-card,.terms-card{padding:22px;}
+    .stepper{gap:6px;}
+    .step-line{width:16px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container nav">
+    <a href="index.html" class="logo"><span class="logo-icon">🏪</span> Booth-B</a>
+    <nav class="nav-links">
+      <a href="rencana-usaha.html">Rencana Usaha</a>
+      <a href="pertemuan-investor.html">Pertemuan Investor</a>
+      <a href="tentang.html">Tentang</a>
+    </nav>
+    <a href="gabung.html" class="btn btn-outline">← Kembali</a>
+  </div>
+</header>
+
+<div class="page-head">
+  <div class="container">
+    <div class="badge"><span class="dot"></span> Klaster Mikro · 8 Investor · 1 Booth</div>
+    <h1>Ajukan Porsi Modal</h1>
+    <p>Periksa ringkasan pengajuan Anda, lakukan transfer ke rekening bersama, lalu konfirmasi.</p>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- STEPPER -->
+  <div class="stepper">
+    <div class="step-pill done"><span class="num">✓</span> Pilih Porsi</div>
+    <div class="step-line"></div>
+    <div class="step-pill active"><span class="num">2</span> Konfirmasi & Transfer</div>
+    <div class="step-line"></div>
+    <div class="step-pill"><span class="num">3</span> Verifikasi</div>
+    <div class="step-line"></div>
+    <div class="step-pill"><span class="num">4</span> Resmi Investor</div>
+  </div>
+
+  <!-- SUCCESS BOX (muncul setelah konfirmasi) -->
+  <div class="success-box" id="successBox">
+    <div class="check">✓</div>
+    <h2>Pengajuan Porsi Modal Terkirim!</h2>
+    <p>Terima kasih. Tim klaster akan memverifikasi transfer Anda dan menghubungi via WhatsApp dalam 1×24 jam.</p>
+  </div>
+
+  <div class="ajukan-grid">
+
+    <!-- KIRI: RINGKASAN + DETAIL TRANSFER -->
+    <div>
+
+      <!-- RINGKASAN -->
+      <div class="ringkasan-card" style="margin-bottom:20px;">
+        <h2>Ringkasan Pengajuan</h2>
+        <p>Data porsi modal yang Anda ajukan di halaman Gabung.</p>
+
+        <div class="r-row"><span>Nama Investor</span><b id="rNama">—</b></div>
+        <div class="r-row"><span>Email</span><b id="rEmail">—</b></div>
+        <div class="r-row"><span>No. WhatsApp</span><b id="rWa">—</b></div>
+        <div class="r-row"><span>Klaster</span><b>Booth Kopi Senja</b></div>
+        <div class="r-row"><span>Total Modal Klaster</span><b>Rp12.000.000</b></div>
+
+        <div class="r-big">
+          <small>Porsi Modal Anda</small>
+          <strong id="rPorsi">8,3%</strong>
+        </div>
+
+        <div class="r-row"><span>Setoran Anda</span><b id="rSetor">Rp1.000.000</b></div>
+        <div class="r-row"><span>Proyeksi bagi hasil / bulan</span><b id="rHasil">Rp105.000</b></div>
+        <div class="r-row"><span>Proyeksi / tahun</span><b id="rTahun">Rp1.260.000</b></div>
+
+        <div class="r-highlight">
+          <b>Catatan:</b> Porsi modal menentukan porsi bagi hasil. Semakin besar setoran, semakin besar porsi dan bagi hasil Anda.
+        </div>
+      </div>
+
+      <!-- DETAIL TRANSFER -->
+      <div class="transfer-card">
+        <h2>Detail Transfer</h2>
+        <p>Transfer setoran Anda ke rekening bersama klaster berikut.</p>
+
+        <div class="bank-box">
+          <div class="bank-row">
+            <span>Bank</span>
+            <b>Bank Mandiri</b>
+          </div>
+          <div class="bank-row">
+            <span>No. Rekening</span>
+            <b>123-00-4567890-1</b>
+            <button class="copy-btn" onclick="copyText('1230045678901')">Salin</button>
+          </div>
+          <div class="bank-row">
+            <span>Atas Nama</span>
+            <b>Klaster Booth Kopi Senja</b>
+          </div>
+        </div>
+
+        <div class="nominal-display">
+          <div>
+            <small>Nominal yang harus ditransfer</small>
+            <b id="transferNominal">Rp1.000.000</b>
+          </div>
+          <button class="copy-btn" onclick="copyNominal()">Salin Nominal</button>
+        </div>
+
+        <div class="upload-box" onclick="document.getElementById('fileBukti').click()">
+          <div class="icon">📎</div>
+          <p>Klik untuk unggah <b>bukti transfer</b> (JPG/PNG/PDF, maks 2MB)</p>
+          <div class="upload-filename" id="fileName"></div>
+          <input type="file" id="fileBukti" accept=".jpg,.jpeg,.png,.pdf" onchange="tampilNama()">
+        </div>
+
+        <div class="r-highlight" style="margin-bottom:18px;">
+          <b>Penting:</b> Cantumkan berita transfer dengan format: <b>Nama Anda — Porsi Klaster</b> (contoh: <i>Andi — Porsi Klaster</i>).
+        </div>
+
+        <button class="btn btn-primary btn-block" onclick="konfirmasi()">Konfirmasi Transfer & Ajukan Porsi →</button>
+      </div>
+
+    </div>
+
+    <!-- KANAN: KETENTUAN -->
+    <div>
+
+      <div class="terms-card" style="margin-bottom:20px;">
+        <h3>📋 Ketentuan Pengajuan</h3>
+        <ul>
+          <li><b>Kuota terbatas:</b> klaster mikro hanya untuk 8 investor. Sisa slot: <b style="color:var(--hijau)">3 slot</b>.</li>
+          <li><b>Verifikasi 1×24 jam</b> setelah bukti transfer diterima.</li>
+          <li><b>Perjanjian digital</b> ditandatangani setelah verifikasi.</li>
+          <li><b>Bagi hasil</b> dibagikan setiap bulan sesuai laporan penjualan.</li>
+          <li><b>Skema bagi hasil:</b> 70% investor · 20% pengelola · 10% cadangan.</li>
+          <li><b>Risiko:</b> investasi mengandung risiko. Baca <a href="rencana-usaha.html" style="color:var(--hijau);font-weight:600;">Rencana Usaha</a> sebelum setor.</li>
+        </ul>
+      </div>
+
+      <div class="terms-card">
+        <h3>🕒 Setelah Konfirmasi</h3>
+        <ul>
+          <li>Tim klaster menghubungi Anda via WhatsApp.</li>
+          <li>Anda menerima perjanjian digital untuk ditandatangani.</li>
+          <li>Porsi Anda resmi tercatat setelah verifikasi.</li>
+          <li>Laporan bulanan dikirim via email dan WhatsApp.</li>
+          <li>Anda diundang ke <a href="pertemuan-investor.html" style="color:var(--hijau);font-weight:600;">Pertemuan Investor</a> pertama.</li>
+        </ul>
+      </div>
+
+      <div class="note">
+        Butuh bantuan? Hubungi <b>halo@booth-b.id</b> atau WhatsApp <b>+62 812-3456-7890</b>.
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<footer>
+  <div class="container">
+    © 2026 Booth-B · Klaster Mikro 8 Investor · Booth Kopi Senja
+  </div>
+</footer>
+
+<script>
+  // Data default (jika tidak ada data dari halaman Gabung)
+  const DEFAULT = {
+    nama: 'Andi Pratama',
+    email: 'andi@email.com',
+    wa: '0812-3456-7890',
+    setoran: 1000000
+  };
+
+  const TOTAL_MODAL = 12000000;
+  const LABA_BERSIH = 1800000;
+  const PORSI_INVESTOR = 0.70;
+
+  function formatRupiah(n){
+    return 'Rp' + Math.round(n).toLocaleString('id-ID');
+  }
+
+  function loadData(){
+    let data = DEFAULT;
+    try{
+      const saved = localStorage.getItem('boothb_pengajuan');
+      if(saved){
+        data = JSON.parse(saved);
+      }
+    }catch(e){}
+
+    document.getElementById('rNama').textContent = data.nama || '—';
+    document.getElementById('rEmail').textContent = data.email || '—';
+    document.getElementById('rWa').textContent = data.wa || '—';
+
+    const nominal = parseInt(data.setoran) || DEFAULT.setoran;
+    const porsi = (nominal / TOTAL_MODAL) * 100;
+    const hasilBulan = (nominal / TOTAL_MODAL) * LABA_BERSIH * PORSI_INVESTOR;
+    const hasilTahun = hasilBulan * 12;
+
+    document.getElementById('rPorsi').textContent = porsi.toFixed(1).replace('.', ',') + '%';
+    document.getElementById('rSetor').textContent = formatRupiah(nominal);
+    document.getElementById('rHasil').textContent = formatRupiah(hasilBulan);
+    document.getElementById('rTahun').textContent = formatRupiah(hasilTahun);
+    document.getElementById('transferNominal').textContent = formatRupiah(nominal);
+
+    window.__nominal = nominal;
+  }
+
+  function copyText(text){
+    navigator.clipboard.writeText(text).then(()=>{
+      alert('Nomor rekening disalin: ' + text);
+    }).catch(()=>{
+      alert('Salin manual: ' + text);
+    });
+  }
+
+  function copyNominal(){
+    const n = window.__nominal || 1000000;
+    navigator.clipboard.writeText(String(n)).then(()=>{
+      alert('Nominal disalin: ' + formatRupiah(n));
+    }).catch(()=>{
+      alert('Salin manual: ' + formatRupiah(n));
+    });
+  }
+
+  function tampilNama(){
+    const input = document.getElementById('fileBukti');
+    const nameEl = document.getElementById('fileName');
+    if(input.files && input.files[0]){
+      nameEl.textContent = '✓ ' + input.files[0].name;
+    }
+  }
+
+  function konfirmasi(){
+    const file = document.getElementById('fileBukti');
+    if(!file.files || !file.files[0]){
+      alert('Mohon unggah bukti transfer terlebih dahulu.');
+      return;
+    }
+
+    const nama = document.getElementById('rNama').textContent;
+    const nominal = window.__nominal || 1000000;
+
+    // Sembunyikan form, tampilkan success
+    document.querySelector('.ajukan-grid').style.display = 'none';
+    document.querySelector('.stepper').style.display = 'none';
+    document.getElementById('successBox').style.display = 'block';
+
+    // Simpan status
+    try{
+      localStorage.setItem('boothb_status', JSON.stringify({
+        nama: nama,
+        nominal: nominal,
+        status: 'menunggu_verifikasi',
+        waktu: new Date().toISOString()
+      }));
+    }catch(e){}
+
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  loadData();
+</script>
+
+</body>
+  </html>
